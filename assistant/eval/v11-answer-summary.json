@@ -9,7 +9,7 @@
   "human_judgements": {
     "completed": 0,
     "pending": 32,
-    "status": "Human review pending; new answers are ungraded."
+    "status": "Ungraded development sample. No human quality scores were collected for these 32 answers."
   },
   "generation": {
     "planned": 32,
