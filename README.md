@@ -1,13 +1,12 @@
 # LedgerOps
 
-A reference implementation for testing code that moves money. A small payment
-ledger makes concurrency errors, uncertain outcomes and recovery rules observable.
+LedgerOps is a Python and PostgreSQL payment ledger. It records purchases, reversals and payouts, then checks the journal against the simulated provider’s records. A read-only [operator assistant](assistant/README.md) can investigate a mismatch and cite the relevant operating guide.
 
-Personal project. Built with AI assistance.
+**What if the provider pays and the worker crashes before recording the result?** On restart, the worker looks up the original payment key. The demo checks for one payment, one settlement and one outgoing journal entry.
 
-![A real payout surviving a killed worker](docs/assets/payout-crash.gif)
+![The payment worker recovers a simulated payout after a crash](docs/assets/payout-crash.gif)
 
-## See the hard failure happen
+## Run the crash test
 
 With Docker, Python 3.12 and [uv](https://docs.astral.sh/uv/) installed:
 
@@ -17,12 +16,7 @@ make demo-payout-crash
 make verify-release
 ```
 
-The demo creates disposable services, submits a payout, waits for the provider's
-durable payment, kills the worker, and restarts it. Recovery uses the same provider
-key and LOOKUP. The final screen checks one provider payment, one ledger settlement,
-one outgoing journal and a healthy independent verifier, including a replayed
-admission request and a further worker scan.
-It removes only its own test resources. See the [recovery walkthrough](articles/provider-paid-worker-died.md).
+The test starts isolated services, waits for the provider to record the payment and stops the worker. After recovery it resubmits the request and runs another worker scan to check that neither action duplicates the payment. The test removes its resources on exit. [Follow the recovery step by step](articles/provider-paid-worker-died.md).
 
 For purchase, reversal and projection-drift examples, run `make demo`.
 
@@ -50,7 +44,7 @@ the GIF holds the final output for five seconds so it can be read.
 
 ## Core and extensions
 
-Start with these five parts; they explain the financial claims and their tests.
+The tests exercise five parts of the ledger.
 
 | Core | Read | What it checks |
 |---|---|---|
@@ -73,9 +67,8 @@ python3 assistant/scripts/compose.py up
 ```
 
 Open <http://127.0.0.1:8088> and choose **Try synthetic demo**. The panel streams
-progress, shows source citations and uncertainty, and pauses a draft for human
-review. The local demo uses fake answer generation and a real pinned embedding
-model. It downloads public model weights on first start; no model API key is needed.
+the response, cites sources and shows the operator a draft before submission.
+The local demo simulates answer generation and downloads a pinned embedding model on first start. It runs without a model API key.
 Stop it with `python3 assistant/scripts/compose.py down`.
 
 The [assistant guide](assistant/README.md) covers caller tokens, providers, MCP and
@@ -127,14 +120,6 @@ retrieval gate. Current-corpus results and limitations are in the
 [retrieval report](assistant/docs/RETRIEVAL-QUALITY-V2.md) and
 [performance report](assistant/docs/PERFORMANCE.md).
 
-The project homepage is excluded from the versioned assistant corpus. Changing
-this introduction therefore cannot invalidate retrieval evidence. Operating-source
-changes still require reviewed labels and a new baseline.
+## Test environment
 
-## Scope
-
-This is a learning and engineering reference, not a production payment service.
-Its guarantees are tested against the included provider protocol and PostgreSQL
-model. Local Docker runs do not establish cloud availability, arbitrary-provider
-compatibility or injection immunity. Cloud deployment remains preparation-only;
-no live-cloud cost or deployment claim is made.
+The integration tests use PostgreSQL and a simulated provider with a defined payment protocol. The [assistant evaluation](assistant/docs/RETRIEVAL-QUALITY-V2.md) covers retrieval and question routing in this local setup. The benchmark excludes this README from the search index. Changes to the indexed guides require a matching evaluation baseline.
