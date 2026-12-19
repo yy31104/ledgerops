@@ -1,8 +1,8 @@
 # LedgerOps
 
-LedgerOps is a Python and PostgreSQL payment ledger. It records purchases, reversals and payouts, then checks the journal against the simulated provider’s records. A read-only [operator assistant](assistant/README.md) can investigate a mismatch and cite the relevant operating guide.
+LedgerOps records purchases, reversals and payouts in PostgreSQL. It compares the journal with a simulated payment provider’s records and reports missing or conflicting entries. Operators can investigate a mismatch in the console with a read-only [assistant](assistant/README.md) that cites the operating guides.
 
-**What if the provider pays and the worker crashes before recording the result?** On restart, the worker looks up the original payment key. The demo checks for one payment, one settlement and one outgoing journal entry.
+The demo follows a payout through a worker crash. The provider has already paid when the worker stops. On restart, the worker looks up the original payment key and records the settlement without sending a second payment.
 
 ![The payment worker recovers a simulated payout after a crash](docs/assets/payout-crash.gif)
 
